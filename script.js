@@ -466,7 +466,7 @@ const ilustracionBotanica = `
     stroke-linejoin="round"
     aria-hidden="true"
     focusable="false"
-  >"use strict";
+  "use strict";
 
 /**
  * Datos de contacto del negocio. Modificá este objeto para actualizar
