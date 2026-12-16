@@ -743,6 +743,117 @@ if (seccionComparador) {
 
   control.addEventListener("input", actualizarComparador);
 
+  /* Deslizamiento táctil y con mouse: captura del puntero y
+     diferenciación entre arrastrar y desplazar la página. */
+
+  if (
+    "PointerEvent" in window &&
+    typeof visor.setPointerCapture === "function"
+  ) {
+    const manija = visor.querySelector(".comparador-manija");
+    let gesto = null;
+
+    function moverComparador(x) {
+      if (control.disabled) return;
+
+      const rect = visor.getBoundingClientRect();
+      if (!rect.width) return;
+
+      const porcentaje = Math.round(
+        Math.max(0, Math.min(100, ((x - rect.left) / rect.width) * 100)),
+      );
+
+      if (Number(control.value) !== porcentaje) {
+        control.value = String(porcentaje);
+        actualizarComparador();
+      }
+    }
+
+    visor.addEventListener("pointerdown", (evento) => {
+      if (
+        control.disabled ||
+        gesto ||
+        !evento.isPrimary ||
+        evento.button !== 0
+      ) {
+        return;
+      }
+
+      const desdeManija = manija.contains(evento.target);
+      const esMouse = evento.pointerType === "mouse";
+
+      gesto = {
+        id: evento.pointerId,
+        x: evento.clientX,
+        y: evento.clientY,
+        modo: esMouse || desdeManija ? "arrastre" : "pendiente",
+        desdeManija,
+        movido: false,
+      };
+
+      // Sigue recibiendo el movimiento aunque el dedo salga del visor.
+      visor.setPointerCapture(evento.pointerId);
+
+      if (esMouse) {
+        evento.preventDefault();
+        control.focus({ preventScroll: true });
+        if (!desdeManija) moverComparador(evento.clientX);
+      }
+    });
+
+    visor.addEventListener("pointermove", (evento) => {
+      if (!gesto || evento.pointerId !== gesto.id) return;
+
+      const dx = Math.abs(evento.clientX - gesto.x);
+      const dy = Math.abs(evento.clientY - gesto.y);
+
+      if (gesto.modo === "pendiente") {
+        if (Math.max(dx, dy) < 6) return;
+
+        // Un gesto vertical sobre la foto sigue desplazando la página.
+        gesto.modo = dx >= dy ? "arrastre" : "vertical";
+      }
+
+      if (gesto.modo === "arrastre") {
+        if (dx > 0) gesto.movido = true;
+        if (!gesto.desdeManija || gesto.movido) {
+          moverComparador(evento.clientX);
+        }
+      }
+    });
+
+    function finalizarGesto(evento) {
+      if (!gesto || evento.pointerId !== gesto.id) return;
+
+      const ultimoGesto = gesto;
+      gesto = null;
+
+      // Un toque en la fotografía también permite cambiar la división.
+      if (evento.type === "pointerup" && ultimoGesto.modo !== "vertical") {
+        const dx = Math.abs(evento.clientX - ultimoGesto.x);
+        const dy = Math.abs(evento.clientY - ultimoGesto.y);
+        const toque = ultimoGesto.modo === "pendiente" && Math.max(dx, dy) < 6;
+        const arrastre =
+          ultimoGesto.modo === "arrastre" &&
+          (!ultimoGesto.desdeManija || ultimoGesto.movido || dx > 0);
+
+        if (toque || arrastre) moverComparador(evento.clientX);
+      }
+
+      if (visor.hasPointerCapture(evento.pointerId)) {
+        visor.releasePointerCapture(evento.pointerId);
+      }
+    }
+
+    visor.addEventListener("pointerup", finalizarGesto);
+    visor.addEventListener("pointercancel", finalizarGesto);
+    visor.addEventListener("lostpointercapture", (evento) => {
+      if (evento.target === visor) finalizarGesto(evento);
+    });
+
+    visor.classList.add("comparador-interactivo");
+  }
+
   botonesProyecto.forEach((boton) => {
     boton.setAttribute("aria-pressed", "false");
 
