@@ -2339,6 +2339,30 @@ svg {
   outline-offset: 4px;
 }
 
+/* COMPARADOR — GESTOS TÁCTILES PRECISOS */
+
+.comparador-visor.comparador-interactivo {
+  touch-action: pan-y pinch-zoom;
+  cursor: ew-resize;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.comparador-interactivo #comparador-control,
+.comparador-interactivo .comparador-imagen,
+.comparador-interactivo .comparador-etiqueta,
+.comparador-interactivo .comparador-linea {
+  pointer-events: none;
+}
+
+/* La manija tiene prioridad sobre el desplazamiento vertical.
+   El resto de la fotografía conserva el scroll de la página. */
+.comparador-interactivo .comparador-manija {
+  touch-action: none;
+  cursor: ew-resize;
+}
+
 /* Selector de proyectos */
 
 .comparador-proyectos {
