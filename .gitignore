@@ -1,0 +1,81 @@
+# ========================================
+# ARCHIVOS DEL SISTEMA OPERATIVO
+# ========================================
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+ehthumbs.db
+
+# ========================================
+# EDITORES Y ARCHIVOS TEMPORALES
+# ========================================
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+*.temp
+*.bak
+*.old
+*.orig
+*~
+
+# ========================================
+# VARIABLES DE ENTORNO Y ARCHIVOS SENSIBLES
+# ========================================
+
+.env
+.env.*
+!.env.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+
+credentials.json
+secrets.json
+serviceAccountKey.json
+.npmrc
+
+# ========================================
+# DEPENDENCIAS Y CACHÉ
+# ========================================
+
+node_modules/
+.cache/
+.parcel-cache/
+.npm/
+.pnpm-store/
+
+# ========================================
+# PLATAFORMAS DE DESPLIEGUE
+# ========================================
+
+.vercel/
+.netlify/
+
+# ========================================
+# ARCHIVOS COMPRIMIDOS Y COPIAS DE SEGURIDAD
+# ========================================
+
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+
+backups/
+backup/
+
+# ========================================
+# REGISTROS Y PRUEBAS
+# ========================================
+
+*.log
+logs/
+coverage/
+.lighthouseci/

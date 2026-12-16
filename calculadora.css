@@ -1,0 +1,673 @@
+/* ============================================================
+   Césped Santa Fe | Calculadora de superficie
+   Estilos encapsulados: no modifican las demás secciones.
+   ============================================================ */
+
+.rv-calc {
+  --calc-dark: var(--color-primary, #122b1d);
+  --calc-lime: var(--color-accent, #c3f75c);
+  --calc-ink: var(--color-text, #142219);
+  --calc-light: var(--color-background, #f5f3e9);
+  --calc-line: #d6dccb;
+  --calc-radius: clamp(18px, 2.2vw, 30px);
+  --calc-pad: clamp(20px, 3.2vw, 46px);
+  padding-block: clamp(40px, 5vw, 72px) clamp(14px, 3vw, 32px);
+}
+
+.rv-calc [hidden] {
+  display: none !important;
+}
+
+.rv-calc__shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--calc-line);
+  border-radius: var(--calc-radius);
+  overflow: hidden;
+  background: #fdfcf5;
+}
+
+.rv-calc__editor {
+  min-width: 0;
+  padding: var(--calc-pad);
+  color: var(--calc-ink);
+}
+
+.rv-calc__editor h2 {
+  font-size: clamp(30px, 4.3vw, 57px);
+  line-height: 1.09;
+  letter-spacing: -0.052em;
+  max-width: 17ch;
+  margin-bottom: 15px;
+}
+
+.rv-calc__editor h2 span {
+  color: #5e790e;
+}
+
+.rv-calc__desktop-break {
+  display: none;
+}
+
+.rv-calc__intro {
+  max-width: 45ch;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.55;
+  color: #4c5c4d;
+  margin-bottom: clamp(20px, 3vw, 32px);
+}
+
+.rv-calc__sectors {
+  display: grid;
+  gap: 11px;
+}
+
+.rv-calc__sector {
+  min-width: 0;
+  border: 1px solid var(--calc-line);
+  border-radius: 16px;
+  padding: clamp(12px, 1.6vw, 20px);
+  background: #f5f5ec;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.rv-calc__sector.is-active {
+  border-color: #a1b66d;
+  background: #f0f4e6;
+}
+
+.rv-calc__sector-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  margin-bottom: 12px;
+}
+
+.rv-calc__sector-head h3 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  flex: 1;
+  line-height: 1.3;
+}
+
+.rv-calc__sector-area {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #435b25;
+  font-variant-numeric: tabular-nums;
+}
+
+.rv-calc__remove {
+  border: 0;
+  background: transparent;
+  color: #6c786b;
+  border-radius: 50%;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.rv-calc__remove .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.rv-calc__remove:hover {
+  background: #dfe8d2;
+  color: var(--calc-ink);
+}
+
+.rv-calc__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(9px, 1.5vw, 17px);
+}
+
+.rv-calc__field {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4a5949;
+}
+
+.rv-calc__input-wrap {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: 53px;
+  width: 100%;
+  border: 1px solid #d1d8c7;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.rv-calc__input-wrap:focus-within {
+  border-color: #729244;
+  box-shadow: 0 0 0 3px rgb(114 146 68 / 0.14);
+}
+
+.rv-calc__input-wrap input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 13px 5px 13px 12px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--calc-ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.rv-calc__input-wrap input:focus-visible {
+  outline: none;
+}
+
+.rv-calc__input-wrap input::placeholder {
+  color: #849081;
+  font-weight: 500;
+}
+
+.rv-calc__input-wrap > span {
+  padding-inline: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #617061;
+  pointer-events: none;
+}
+
+.rv-calc__input-wrap:has([aria-invalid="true"]) {
+  border-color: #b34e3a;
+}
+
+.rv-calc__error {
+  color: #9c382b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-top: 10px;
+}
+
+.rv-calc__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 13px;
+  padding: 8px 14px;
+  border: 1px dashed #9aab88;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--calc-dark);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.rv-calc__add > span {
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.rv-calc__add:hover {
+  background: #eaf0de;
+  border-color: #76934d;
+}
+
+.rv-calc__hint {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #58665a;
+  margin-top: 12px;
+}
+
+/* Panel de resultado y representación gráfica */
+.rv-calc__preview {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--calc-pad);
+  color: var(--calc-light);
+  background:
+    radial-gradient(ellipse at 85% 0%, #294b30 0%, transparent 55%),
+    var(--calc-dark);
+}
+
+.rv-calc__preview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rv-calc__preview-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e3eadb;
+}
+
+.rv-calc__preview-label .icon {
+  color: var(--calc-lime);
+  width: 22px;
+  height: 22px;
+}
+
+.rv-calc__active {
+  padding: 6px 12px;
+  min-width: 0;
+  border: 1px solid rgb(195 247 92 / 0.28);
+  border-radius: 99px;
+  color: var(--calc-lime);
+  font-size: 12px;
+}
+
+.rv-calc__diagram {
+  display: grid;
+  position: relative;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 0;
+  height: clamp(220px, 23vw, 315px);
+  padding: 22px 26px 32px;
+  margin-top: 5px;
+  border-radius: 18px;
+  border: 1px solid rgb(245 243 233 / 0.1);
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgb(195 247 92 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(195 247 92 / 0.07) 1px, transparent 1px),
+    rgb(9 26 15 / 0.3);
+  background-size: 22px 22px;
+}
+
+.rv-calc__plot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--plot-w, 72%);
+  height: var(--plot-h, 52%);
+  border: 1.5px solid var(--calc-lime);
+  border-radius: 7px;
+  background:
+    linear-gradient(rgb(43 83 27 / 0.14), rgb(12 42 17 / 0.36)),
+    url("assets/images/cesped-detalle.webp") center / cover no-repeat,
+    #3d682f;
+  box-shadow: 0 0 20px rgb(195 247 92 / 0.11);
+  transition:
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rv-calc__plot-value {
+  max-width: 92%;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: rgb(18 43 29 / 0.9);
+  color: var(--calc-lime);
+  font-size: clamp(12px, 1.45vw, 19px);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rv-calc__plot.is-narrow .rv-calc__plot-value {
+  visibility: hidden;
+}
+
+.rv-calc__axis {
+  position: absolute;
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #e4efd2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rv-calc__axis--horizontal {
+  left: 0;
+  right: 0;
+  bottom: -19px;
+  text-align: center;
+}
+
+.rv-calc__axis--horizontal::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  top: -5px;
+  background: rgb(195 247 92 / 0.75);
+}
+
+.rv-calc__axis--vertical {
+  left: -13px;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.rv-calc__diagram-note {
+  color: #c5d5bf;
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.rv-calc__result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 17px 13px;
+  margin-top: auto;
+  border-top: 1px solid rgb(245 243 233 / 0.19);
+}
+
+.rv-calc__result > div {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.rv-calc__result-label {
+  display: block;
+  color: #d5e1cc;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rv-calc__total {
+  display: block;
+  margin-top: 4px;
+  color: var(--calc-lime);
+  font-size: clamp(34px, 5.2vw, 65px);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.rv-calc__count {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #d5e1cc;
+  margin-bottom: 5px;
+}
+
+.rv-calc__cta {
+  width: 100%;
+  min-height: 53px;
+  justify-content: center;
+  gap: 9px;
+  padding-inline: 13px;
+  font-size: clamp(13px, 1.15vw, 16px);
+  line-height: 1.3;
+}
+
+.rv-calc__cta .icon:last-child {
+  margin-left: auto;
+}
+
+.rv-calc__cta[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+  pointer-events: none;
+  transform: none;
+}
+
+.rv-calc__cta:focus-visible {
+  outline-color: var(--calc-lime);
+}
+
+.rv-calc__disclaimer {
+  color: #c9d7c5;
+  font-size: 11px;
+  line-height: 1.5;
+  max-width: 44ch;
+}
+
+/* Ajuste de la composición en pantallas grandes.
+   El panel gráfico permanece compacto y los campos conservan su espacio. */
+@media (min-width: 850px) {
+  .rv-calc__shell {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: stretch;
+  }
+  .rv-calc__desktop-break {
+    display: initial;
+  }
+}
+
+@media (max-width: 350px) {
+  .rv-calc {
+    --calc-pad: 15px;
+  }
+  .rv-calc__sector {
+    padding: 11px;
+  }
+  .rv-calc__field {
+    font-size: 12px;
+  }
+  .rv-calc__input-wrap input {
+    padding-left: 9px;
+  }
+  .rv-calc__input-wrap > span {
+    padding-inline: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-calc *,
+  .rv-calc *::before,
+  .rv-calc *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ============================================================
+   CALCULADORA — PULIDO VISUAL PREMIUM
+   ============================================================ */
+
+/* Contenedor principal */
+
+.rv-calc__shell {
+  box-shadow: 0 24px 65px rgb(18 43 29 / 0.09);
+}
+
+/* Sector seleccionado */
+
+.rv-calc__sector.is-active {
+  box-shadow:
+    inset 3px 0 0 #8caa4c,
+    0 6px 18px rgb(18 43 29 / 0.035);
+}
+
+/* Superficie de cada sector */
+
+.rv-calc__sector-area {
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #e3ead7;
+}
+
+/* Campos de medidas */
+
+.rv-calc__input-wrap:focus-within {
+  border-color: #8eaa4c;
+
+  box-shadow:
+    0 0 0 3px rgb(142 170 76 / 0.15),
+    0 3px 10px rgb(18 43 29 / 0.04);
+}
+
+/* Plano técnico del jardín */
+
+.rv-calc__diagram {
+  background:
+    radial-gradient(ellipse at center, rgb(195 247 92 / 0.07), transparent 75%),
+    linear-gradient(90deg, rgb(195 247 92 / 0.07) 1px, transparent 1px),
+    linear-gradient(rgb(195 247 92 / 0.07) 1px, transparent 1px),
+    rgb(9 26 15 / 0.5);
+
+  background-size:
+    100% 100%,
+    22px 22px,
+    22px 22px,
+    auto;
+
+  box-shadow: inset 0 0 35px rgb(0 0 0 / 0.14);
+}
+
+/* Profundidad visual del césped */
+
+.rv-calc__plot {
+  box-shadow:
+    inset 0 0 15px rgb(0 0 0 / 0.15),
+    0 4px 0 #284728,
+    0 10px 25px rgb(0 0 0 / 0.25),
+    0 0 25px rgb(195 247 92 / 0.1);
+
+  transition:
+    width 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 350ms ease;
+}
+
+/* Terreno sin medidas ingresadas */
+
+.rv-calc__plot:not(.tiene-medidas) {
+  border-style: dashed;
+  box-shadow: inset 0 0 25px rgb(0 0 0 / 0.22);
+}
+
+/* Línea técnica vertical */
+
+.rv-calc__plot::before {
+  content: "";
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+  left: -8px;
+
+  width: 5px;
+
+  border-block: 1px solid rgb(195 247 92 / 0.7);
+
+  background: linear-gradient(
+    90deg,
+    transparent 40%,
+    rgb(195 247 92 / 0.7) 40%,
+    rgb(195 247 92 / 0.7) 60%,
+    transparent 60%
+  );
+
+  pointer-events: none;
+}
+
+/* Línea técnica horizontal */
+
+.rv-calc__axis--horizontal::before {
+  height: 5px;
+  top: -8px;
+
+  border-inline: 1px solid rgb(195 247 92 / 0.7);
+
+  background: linear-gradient(
+    transparent 40%,
+    rgb(195 247 92 / 0.7) 40%,
+    rgb(195 247 92 / 0.7) 60%,
+    transparent 60%
+  );
+}
+
+/* Resultado — indicador de sectores completados */
+
+.rv-calc__result {
+  position: relative;
+}
+
+.rv-calc__result::before {
+  content: "";
+  position: absolute;
+
+  top: -1px;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  background: linear-gradient(90deg, #779f38, var(--calc-lime));
+
+  transform: scaleX(var(--calc-progreso, 0));
+  transform-origin: left;
+
+  transition: transform 400ms ease;
+}
+
+/* Protagonismo del resultado */
+
+.rv-calc__total {
+  text-shadow: 0 0 24px rgb(195 247 92 / 0.14);
+}
+
+/* Botón de presupuesto disponible */
+
+.rv-calc__cta:not([aria-disabled="true"]):hover {
+  box-shadow: 0 8px 26px rgb(195 247 92 / 0.2);
+}
+
+/* Mantener visible el plano al agregar muchos sectores */
+
+@supports (overflow: clip) {
+  @media (min-width: 850px) and (min-height: 900px) {
+    .rv-calc__shell {
+      overflow: clip;
+
+      background: linear-gradient(90deg, #fdfcf5 52.5%, var(--calc-dark) 52.5%);
+    }
+
+    .rv-calc__preview {
+      position: sticky;
+      top: calc(var(--header-height, 88px) + 16px);
+      align-self: start;
+    }
+  }
+}
+
